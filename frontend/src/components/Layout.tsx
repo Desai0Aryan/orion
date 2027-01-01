@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Outlet, useNavigate } from 'react-router';
+import { Outlet, useNavigate, useLocation } from 'react-router';
+import { BrowserPage } from '../pages/BrowserPage';
 import { ApprovalBell } from './ApprovalBell';
 import { Sidebar } from './Sidebar/Sidebar';
 import { SystemPulse } from './SystemPulse';
@@ -23,6 +24,10 @@ export function Layout() {
   }, []);
 
   const navigate = useNavigate();
+  const onBrowser = useLocation().pathname === '/browser';
+  // Once opened, stay mounted so tabs don't reload when you switch pages.
+  const [browsed, setBrowsed] = useState(false);
+  useEffect(() => { if (onBrowser) setBrowsed(true); }, [onBrowser]);
 
   return (
     <div className="flex flex-col h-full w-full overflow-hidden relative" style={{ paddingTop: '3px' }}>
@@ -66,6 +71,7 @@ export function Layout() {
         <main className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden" style={{ background: 'transparent' }}>
           <div className="flex-1 flex flex-col min-w-0 min-h-0 relative z-[2]">
             <Outlet />
+            {(browsed || onBrowser) && <BrowserPage hidden={!onBrowser} />}
           </div>
         </main>
       </div>

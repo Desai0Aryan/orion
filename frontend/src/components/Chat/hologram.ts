@@ -1,5 +1,5 @@
 // Web port of the particle hologram from the earlier desktop O.R.I.O.N.
-export type Mode = 'standing by' | 'thinking' | 'speaking';
+export type Mode = 'standing by' | 'listening' | 'thinking' | 'speaking';
 type V = [number, number, number];
 const TAU = Math.PI * 2;
 const STARS: V[] = [[-.55,.95,1],[.55,.88,.8],[0,1.28,.5],[-.28,.02,.8],[0,.12,.9],[.28,.22,.8],
@@ -11,7 +11,7 @@ const sphere = (n: number): V[] => Array.from({ length: n }, (_, i) => {
   return [Math.cos(a) * r, y, Math.sin(a) * r];
 });
 
-export function drawHologram(el: HTMLCanvasElement, read: () => { mode: Mode; color: string }) {
+export function drawHologram(el: HTMLCanvasElement, read: () => { mode: Mode; level?: number }) {
   const ctx = el.getContext('2d');
   if (!ctx) return () => {};
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,13 +26,14 @@ export function drawHologram(el: HTMLCanvasElement, read: () => { mode: Mode; co
   const draw = (now: number) => {
     const dt = still ? 0 : Math.min((now - last) / 1000, 0.05);
     last = now;
-    const { mode, color } = read();
+    const { mode, level = 0 } = read();
+    const color = '#5aa8ff';
     think += ((mode === 'thinking' ? 1 : 0) - think) * 0.08;
     speak += ((mode === 'speaking' ? 1 : 0) - speak) * 0.08;
     t += dt;
     yaw += dt * (0.22 + 0.4 * think + 0.25 * speak);
     spin += dt * (1 + 3 * think + speak);
-    const voice = speak * (0.5 + 0.5 * Math.sin(t * 11) * Math.sin(t * 4.3));
+    const voice = Math.max(level, speak * (0.5 + 0.5 * Math.sin(t * 11) * Math.sin(t * 4.3)));
 
     const w = el.clientWidth, h = el.clientHeight, d = window.devicePixelRatio || 1;
     if (el.width !== Math.round(w * d) || el.height !== Math.round(h * d)) {
@@ -83,13 +84,24 @@ export function drawHologram(el: HTMLCanvasElement, read: () => { mode: Mode; co
     // Shell, with a scan band while thinking
     shell.forEach((p, i) => {
       const scan = think * Math.exp(-((p[1] - Math.sin(t * 2)) ** 2) / 0.03);
-      dot(scale(p, wave(p)), 0.3 + 0.2 * Math.sin(2 * t + i) + scan);
+      dot(scale(p, wave(p)), 0.3 + 0.2 * Math.sin(2 * t + i) + scan, 1.6, i % 3 ? '#3885ff' : '#4ddbff');
     });
     // Globe lines
     [0, 1, 2, 3, 4, 5].forEach((i) => {
       const m = (i * Math.PI) / 6;
       line(circle(1, (a) => [Math.sin(a) * Math.cos(m), Math.cos(a), Math.sin(a) * Math.sin(m)]), 0.16);
     });
+    // Data cubes, and lightning while thinking
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.05 + t * 0.12, c: V = [2.3 * Math.cos(a), Math.sin(i * 2.1 + t * 0.3) * 1.5, 2.3 * Math.sin(a)];
+      const k = (x: number, y: number): V => [c[0] + 0.1 * Math.cos(x * Math.PI / 2 + t), c[1] + y * 0.1, c[2] + 0.1 * Math.sin(x * Math.PI / 2 + t)];
+      [-1, 1].forEach((y) => line([0, 1, 2, 3, 4].map((x) => k(x, y)), 0.5));
+      [0, 1, 2, 3].forEach((x) => line([k(x, -1), k(x, 1)], 0.5));
+    }
+    if (think > 0.1) for (let b = 0; b < 3; b++) {
+      const from = nodes[Math.floor(Math.random() * 120)], to = nodes[Math.floor(Math.random() * 120)];
+      line(Array.from({ length: 8 }, (_, i) => from.map((v, j) => v + (to[j] - v) * (i / 7) + (Math.random() - 0.5) * 0.15) as V), think * 0.8);
+    }
     // Mesh and data packets
     edges.forEach(([a, b], i) => {
       const p = nodes[a], q = nodes[b], u = (t * (0.6 + think) + i * 0.37) % 1;

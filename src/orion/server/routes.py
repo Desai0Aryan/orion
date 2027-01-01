@@ -164,6 +164,7 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
     model = request_body.model
     use_server_agent = (
         agent is not None
+        and not request_body.no_tools
         and not request_body.tools
         and (not request_body.stream or bool(getattr(agent, "_tools", None)))
     )
@@ -276,7 +277,7 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
                 exc_info=True,
             )
 
-    if not request_body.tools:
+    if not request_body.tools and not request_body.no_tools:
         from orion.server.auto_search import add_search_results
 
         request_body.messages = await asyncio.to_thread(

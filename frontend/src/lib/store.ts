@@ -122,15 +122,21 @@ function loadSettings(): Settings {
     defaultAgent: '',
     temperature: 0.7,
     maxTokens: 4096,
-    speechEnabled: false,
-    voiceOutputEnabled: false,
-    voiceAutoplay: false,
+    speechEnabled: true,
+    voiceOutputEnabled: true,
+    voiceAutoplay: true,
     timeZone: '',
   };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return defaults;
-    return { ...defaults, ...JSON.parse(raw) };
+    const saved = { ...defaults, ...JSON.parse(raw) };
+    // One-time switch-on so existing installs hear Orion speak.
+    if (!localStorage.getItem('orion-voice-on')) {
+      localStorage.setItem('orion-voice-on', '1');
+      return { ...saved, speechEnabled: true, voiceOutputEnabled: true, voiceAutoplay: true };
+    }
+    return saved;
   } catch {
     return defaults;
   }

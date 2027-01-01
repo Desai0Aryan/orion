@@ -1,0 +1,3 @@
+{ "name": "orion-browser", "private": true, "main": "main.js",
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "43.9.2" } }

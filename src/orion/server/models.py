@@ -28,6 +28,7 @@ class ChatCompletionRequest(BaseModel):
     max_tokens: int = 1024
     stream: bool = False
     tools: Optional[List[Dict[str, Any]]] = None
+    no_tools: bool = False  # plain answer: no agent, tools or auto search
 
 
 # ---------------------------------------------------------------------------
