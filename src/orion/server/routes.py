@@ -276,6 +276,13 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
                 exc_info=True,
             )
 
+    if not request_body.tools:
+        from orion.server.auto_search import add_search_results
+
+        request_body.messages = await asyncio.to_thread(
+            add_search_results, request_body.messages
+        )
+
     if request_body.stream:
         # When the client passes `tools`, stream the model's raw
         # OpenAI-compat function-calling decision directly from the engine

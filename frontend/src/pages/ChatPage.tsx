@@ -1,6 +1,6 @@
 import { ChatArea } from '../components/Chat/ChatArea';
+import { OrionStage } from '../components/Chat/OrionStage';
 import { SystemPanel } from '../components/Chat/SystemPanel';
-import { BrainHologram } from '../components/Chat/BrainHologram';
 import { useAppStore } from '../lib/store';
 
 export function ChatPage() {
@@ -8,9 +8,9 @@ export function ChatPage() {
 
   return (
     <div className="flex h-full overflow-hidden">
-      <div className="flex-1 min-w-0 flex flex-col">
-        <BrainHologram />
-        <div className="flex-1 min-h-0">
+      <div className="orion-deck">
+        <OrionStage />
+        <div className="orion-chat">
           <ChatArea />
         </div>
       </div>
